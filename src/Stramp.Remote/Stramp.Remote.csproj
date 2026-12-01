@@ -4,9 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <!-- The phone web app lives in the sibling str-amp_mobile repository. Pass
-         -p:StrampMobileWebDir=<folder> to bundle it from somewhere else. -->
-    <StrampMobileWebDir Condition="'$(StrampMobileWebDir)' == ''">$(MSBuildThisFileDirectory)..\..\..\str-amp_mobile\web\</StrampMobileWebDir>
+    <StrampMobileWebDir Condition="'$(StrampMobileWebDir)' == ''">$(MSBuildThisFileDirectory)..\..\mobile\web\</StrampMobileWebDir>
     <StrampMobileWebDir>$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetFullPath('$(StrampMobileWebDir)'))))</StrampMobileWebDir>
   </PropertyGroup>
 
@@ -22,7 +20,7 @@
 
   <Target Name="WarnMissingMobileWeb" BeforeTargets="CoreCompile"
           Condition="!Exists('$(StrampMobileWebDir)index.html')">
-    <Warning Text="The phone remote's web app was not found at $(StrampMobileWebDir). Clone str-amp_mobile next to str-amp, or pass -p:StrampMobileWebDir=. Phones will see a 'not bundled' page." />
+    <Warning Text="The phone remote's web app was not found at $(StrampMobileWebDir). Run 'git submodule update --init' in str-amp, or pass -p:StrampMobileWebDir=. Phones will see a 'not bundled' page." />
   </Target>
 
 </Project>
