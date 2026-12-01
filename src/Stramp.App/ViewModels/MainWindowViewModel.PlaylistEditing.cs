@@ -7,6 +7,14 @@ using Stramp.Core.Settings;
 namespace Stramp.App.ViewModels;
 public partial class MainWindowViewModel
 {
+    // Adds to the playlist of that name, making it (and its .m3u8) when there is none yet.
+    public void AddToPlaylist(string name, Song song)
+    {
+        var existing = GetAllPlaylists().FirstOrDefault(p =>
+            string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
+        AddSongToPlaylistCore(existing?.Name ?? name, song, existing is null ? DetermineM3u8Path(name) : existing.FilePath);
+    }
+
     public void AddSongToPlaylistCore(string playlistName, Song song, string? filePath = null)
     {
         var saved = _settings.Playlists.FirstOrDefault(p =>
