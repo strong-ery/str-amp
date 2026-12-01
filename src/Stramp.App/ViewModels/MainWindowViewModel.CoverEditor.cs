@@ -131,7 +131,7 @@ public partial class MainWindowViewModel
         StatusText = $"Removed the custom cover from '{name}'";
     }
 
-    private LibrarySourceRow? FindSource(string name) => LibrarySources.FirstOrDefault(source =>
+    public LibrarySourceRow? FindSource(string name) => LibrarySources.FirstOrDefault(source =>
         string.Equals(source.Name, name, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Shows a playlist's saved cover if it has one. True when it did (or will, once read).</summary>

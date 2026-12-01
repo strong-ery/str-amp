@@ -22,6 +22,7 @@ Written in C#, with an Avalonia UI backend, lighter than Spotify, open source, f
 - A truly random seed-based shuffle algorithm to allow for seamless re-opening (you end up where you left off.)
 - Media keys support
 - Taskbar hover controls
+- Phone remote: control playback and browse your library from your phone's browser on the same Wi-Fi
 - Waveform progress bar support (inspired by [playback-waveform-bar](https://github.com/Konsl/spicetify-extensions/tree/main/playback-bar-waveform) by Konsl)
 
 <img src="res/example1.png" alt="Example 1" width="400" /> <img src="res/example2.png" alt="Example 1" width="400" />
@@ -36,7 +37,7 @@ Written in C#, with an Avalonia UI backend, lighter than Spotify, open source, f
 
 ### Disclaimer:
 
-**str-amp** will never share any usage data with anybody, and it only ever needs network access to check for updates / ask to install them for you.
+**str-amp** will never share any usage data with anybody, and it only ever needs network access to check for updates / ask to install them for you, and (only if you turn it on) to talk to your phone over your local network for the phone remote.
 
 **str-amp** was developed in-part with **Claude** by **Anthropic**, both contributors are real developers, and we *do not* use AI as a substitute for our better judgement.
 

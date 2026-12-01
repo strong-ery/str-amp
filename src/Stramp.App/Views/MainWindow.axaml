@@ -1449,6 +1449,30 @@
                                 </StackPanel>
                             </StackPanel>
 
+                            <TextBlock Text="PHONE REMOTE" Classes="section-header" Margin="0,6,0,0" />
+
+                            <StackPanel Spacing="5">
+                                <ToggleSwitch IsChecked="{Binding Remote.IsEnabled}"
+                                              OnContent="Control Stramp from your phone"
+                                              OffContent="Control Stramp from your phone" />
+                                <TextBlock Classes="field-hint" TextWrapping="Wrap"
+                                           Text="A mobile device on the same network can play, pause, skip, seek, change the volume and pick music." />
+                                <StackPanel Spacing="8" IsVisible="{Binding Remote.IsEnabled}">
+                                    <Border Background="White" CornerRadius="8" Padding="6"
+                                            HorizontalAlignment="Left" IsVisible="{Binding Remote.HasLink}">
+                                        <Image Source="{Binding Remote.QrCode}" Width="180" Height="180"
+                                               RenderOptions.BitmapInterpolationMode="None" />
+                                    </Border>
+                                    <TextBlock Text="{Binding Remote.StatusText}" TextWrapping="Wrap" FontSize="12" />
+                                    <SelectableTextBlock Text="{Binding Remote.ConnectUrl}" Classes="field-hint"
+                                                         TextWrapping="Wrap" IsVisible="{Binding Remote.HasLink}" />
+                                    <Button Classes="playlist-action-btn" HorizontalAlignment="Left"
+                                            Content="Unpair all phones"
+                                            Command="{Binding Remote.ResetPairingCommand}"
+                                            ToolTip.Tip="Makes a new code. Phones paired with the old one have to scan again." />
+                                </StackPanel>
+                            </StackPanel>
+
                             <TextBlock Text="WINDOWS" Classes="section-header" Margin="0,6,0,0" />
 
                             <StackPanel Spacing="10">

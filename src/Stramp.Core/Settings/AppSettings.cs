@@ -114,6 +114,12 @@ public sealed class AppSettings
     // Client ID of the user's own Spotify app. Sign-in uses PKCE, so no client secret is stored.
     public string? SpotifyClientId { get; set; }
 
+    public bool PhoneRemoteEnabled { get; set; }
+    public int PhoneRemotePort { get; set; } = 8790;
+
+    // Secret a paired phone presents. Null until the remote is first turned on; replacing it unpairs every phone.
+    public string? PhoneRemoteToken { get; set; }
+
     /// <summary>Applies cached per-track loudness gain during playback without modifying files.</summary>
     public bool AudioNormalizationEnabled { get; set; }
     public AudioNormalizationLevel AudioNormalizationLevel { get; set; } = AudioNormalizationLevel.Normal;
