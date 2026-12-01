@@ -1,8 +1,7 @@
-using System.Collections.Specialized;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using System.Web;
+using Stramp.Core.Http;
 
 namespace Stramp.Core.Spotify;
 
@@ -61,19 +60,19 @@ public sealed class SpotifyLoopbackReceiver : IDisposable
         try
         {
             await using var stream = client.GetStream();
-            var query = await ReadQueryAsync(stream, timeout.Token);
-            if (query is null || query["state"] != expectedState)
+            var head = await HttpRequestHead.ReadAsync(stream, timeout.Token);
+            if (head is null || head.Query["state"] != expectedState)
             {
-                await RespondAsync(stream, "404 Not Found", "", timeout.Token);
+                await RespondAsync(stream, 404, "", timeout.Token);
             }
-            else if (query["code"] is { Length: > 0 } code)
+            else if (head.Query["code"] is { Length: > 0 } code)
             {
-                await RespondAsync(stream, "200 OK", "Signed in to Spotify. You can close this tab and return to Stramp.", timeout.Token);
+                await RespondAsync(stream, 200, "Signed in to Spotify. You can close this tab and return to Stramp.", timeout.Token);
                 answer.TrySetResult(code);
             }
             else
             {
-                await RespondAsync(stream, "200 OK", "Spotify sign-in was cancelled. You can close this tab.", timeout.Token);
+                await RespondAsync(stream, 200, "Spotify sign-in was cancelled. You can close this tab.", timeout.Token);
                 answer.TrySetException(new SpotifyException("Spotify sign-in was cancelled."));
             }
         }
@@ -83,25 +82,9 @@ public sealed class SpotifyLoopbackReceiver : IDisposable
         }
     }
 
-    // Reads only the request line; null when it has no query string.
-    private static async Task<NameValueCollection?> ReadQueryAsync(NetworkStream stream, CancellationToken ct)
-    {
-        using var reader = new StreamReader(stream, Encoding.ASCII, leaveOpen: true);
-        var requestLine = await reader.ReadLineAsync(ct);
-        var target = requestLine?.Split(' ') is [_, var path, ..] ? path : null;
-        var queryStart = target?.IndexOf('?') ?? -1;
-        return queryStart < 0 ? null : HttpUtility.ParseQueryString(target![(queryStart + 1)..]);
-    }
-
-    private static async Task RespondAsync(NetworkStream stream, string status, string message, CancellationToken ct)
-    {
-        var body = Encoding.UTF8.GetBytes(
-            $"<!doctype html><meta charset=\"utf-8\"><title>Stramp</title><p style=\"font-family:sans-serif\">{message}</p>");
-        var head = Encoding.ASCII.GetBytes(
-            $"HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {body.Length}\r\nConnection: close\r\n\r\n");
-        await stream.WriteAsync(head, ct);
-        await stream.WriteAsync(body, ct);
-    }
+    private static Task RespondAsync(NetworkStream stream, int status, string message, CancellationToken ct) =>
+        HttpResponses.SendAsync(stream, status, "text/html; charset=utf-8", Encoding.UTF8.GetBytes(
+            $"<!doctype html><meta charset=\"utf-8\"><title>Stramp</title><p style=\"font-family:sans-serif\">{message}</p>"), ct);
 
     public void Dispose() => _listener.Stop();
 }
