@@ -51,6 +51,13 @@ public partial class MainWindowViewModel
         SavePlaybackState(force: true);
     }
 
+    // Estimated between the player's position reports. Unlike ProgressSeconds it keeps moving when no
+    // frames are drawn (a minimized window); while scrubbing it is where the handle is.
+    public double LivePositionSeconds =>
+        _isSeeking || !IsPlaying || !_sincePositionReport.IsRunning
+            ? ProgressSeconds
+            : Math.Min(_reportedPosition + _sincePositionReport.Elapsed.TotalSeconds, DurationSeconds);
+
     /// <summary>
     /// Called every animation frame by the view: advances the displayed position between the
     /// player's infrequent position reports so the progress bar glides instead of stepping.
@@ -61,7 +68,7 @@ public partial class MainWindowViewModel
         if (_isSeeking || !IsPlaying || !_sincePositionReport.IsRunning)
             return;
 
-        var estimated = Math.Min(_reportedPosition + _sincePositionReport.Elapsed.TotalSeconds, DurationSeconds);
+        var estimated = LivePositionSeconds;
         ProgressSeconds = estimated;
         ElapsedText = FormatTime(estimated);
 

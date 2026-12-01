@@ -41,9 +41,12 @@ public partial class MainWindowViewModel
         if (source is null || TryTogglePlayingSource(source.Name))
             return;
 
-        StartSource(source.Songs, source.Name,
-            source.IsPlaylist ? LibrarySortOption.Playlist : LibrarySortOption.Artist);
+        StartSource(source.Songs, source.Name, DefaultSort(source));
     }
+
+    // A source started without opening it plays a playlist in its own order, anything else by artist.
+    private static LibrarySortOption DefaultSort(LibrarySourceRow source) =>
+        source.IsPlaylist ? LibrarySortOption.Playlist : LibrarySortOption.Artist;
 
     /// <summary>On the source that is already playing, its Play button is just play/pause (and is
     /// drawn as such); only other sources are started from the top.</summary>
@@ -71,13 +74,19 @@ public partial class MainWindowViewModel
         if (songs.Count == 0)
             return;
 
+        UsePlaybackSource(songs, name, sort);
+        _queue.Build(SortedPlaybackSongs, Shuffled);
+        StartNormalizationWarmup();
+        LoadCurrent();
+    }
+
+    // Changes what the queue draws from next, without touching the queue itself.
+    private void UsePlaybackSource(IReadOnlyList<Song> songs, string name, LibrarySortOption sort)
+    {
         _playbackSongs = [.. songs];
         _playbackSourceName = name;
         _playbackSort = sort;
         UpdateSourcePlayingState();
-        _queue.Build(SortedPlaybackSongs, Shuffled);
-        StartNormalizationWarmup();
-        LoadCurrent();
     }
 
     /// <summary>Points playback at whatever is being browsed. Used wherever the two are meant to
