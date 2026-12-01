@@ -12,7 +12,7 @@ Shinier!
 - str-amp now warns when ffmpeg is missing, and can install it for you (in the setup wizard or from the warning)
 - Right-click a song -> "Add to queue" to play it next (after anything you've already queued)
 - 'Add to queue' context menu entry
-- Phone remote: control str-amp from your phone's browser over Wi-Fi (Settings -> Phone remote, then scan the QR code)
+- Phone remote: control str-amp from your phone's browser over Wi-Fi, with lyrics, the queue, your library and playlists, and the output device (Settings -> Phone remote, then scan the QR code)
 
 ### Changed:
 - Various memory and other GC optimizations (700mb -> ~300mb)
