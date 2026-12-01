@@ -8,7 +8,7 @@ namespace Stramp.Remote;
 
 /// <summary>Keeps every connected phone's WebSocket: greets it, reads its commands, and pushes updates.</summary>
 /// <remarks>
-/// A phone that connects is sent the current state and up-next list straight away, then whatever is
+/// A phone that connects is sent the current state, up-next list and lyrics straight away, then whatever is
 /// broadcast. Each text message it sends is one <see cref="RemoteCommand"/>; messages over 64 KB close
 /// the socket and anything unparseable is ignored. <see cref="ClientsChanged"/> fires on a connection
 /// thread whenever a phone joins or leaves.
@@ -48,6 +48,7 @@ internal sealed class RemoteWebSocketHub(IRemotePlayer player)
         {
             await client.TrySendAsync(RemoteJson.StateMessage(await player.GetStateAsync()));
             await client.TrySendAsync(RemoteJson.UpNextMessage(await player.GetUpNextAsync()));
+            await client.TrySendAsync(RemoteJson.LyricsMessage(await player.GetLyricsAsync()));
             await ReceiveAsync(client, ct);
         }
         finally

@@ -6,7 +6,7 @@ namespace Stramp.Remote;
 /// <summary>The JSON shape of everything the remote sends and receives.</summary>
 /// <remarks>
 /// Property names and enum values are camelCase. Pushed messages are an object whose <c>type</c> says
-/// which they are (<c>state</c> or <c>upNext</c>); a command that does not parse, or names a command
+/// which they are (<c>state</c>, <c>upNext</c> or <c>lyrics</c>); a command that does not parse, or names a command
 /// that does not exist, reads as null and is ignored.
 /// </remarks>
 internal static class RemoteJson
@@ -23,6 +23,9 @@ internal static class RemoteJson
 
     public static byte[] UpNextMessage(IReadOnlyList<RemoteQueueEntry> items) =>
         Serialize(new { type = "upNext", items });
+
+    public static byte[] LyricsMessage(RemoteLyrics lyrics) =>
+        Serialize(new { type = "lyrics", lyrics });
 
     public static RemoteCommand? ReadCommand(ReadOnlySpan<byte> json)
     {

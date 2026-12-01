@@ -8,7 +8,7 @@ namespace Stramp.App.Services;
 /// <remarks>
 /// <see cref="Run"/> must be called on the UI thread. Each command goes through the same view-model command
 /// or method the desktop's own button or menu uses, so it behaves exactly as it would there. A command
-/// naming a song, source or up-next entry that is not there (or no longer there) does nothing.
+/// naming a song, source, up-next entry or device that is not there (or no longer there) does nothing.
 /// </remarks>
 internal sealed class RemoteCommandRunner(MainWindowViewModel vm)
 {
@@ -43,6 +43,9 @@ internal sealed class RemoteCommandRunner(MainWindowViewModel vm)
             case RemoteCommandKind.Jump when QueueRowAt(command.Index, command.Song) is { } row:
                 vm.JumpToQueueRowCommand.Execute(row);
                 break;
+            case RemoteCommandKind.Remove when QueueRowAt(command.Index, command.Song) is { } row:
+                vm.RemoveFromQueueCommand.Execute(row);
+                break;
             case RemoteCommandKind.PlaySong when vm.FindSource(command.Source ?? "") is { } source
                                                  && FindSong(command.Song) is { } song:
                 vm.PlayFromSource(source, song);
@@ -52,6 +55,13 @@ internal sealed class RemoteCommandRunner(MainWindowViewModel vm)
                 break;
             case RemoteCommandKind.Enqueue when FindSong(command.Song) is { } song:
                 vm.AddToQueueCommand.Execute(new SongRow(song));
+                break;
+            case RemoteCommandKind.AddToPlaylist when command.Playlist?.Trim() is { Length: > 0 } playlist
+                                                      && FindSong(command.Song) is { } song:
+                vm.AddToPlaylist(playlist, song);
+                break;
+            case RemoteCommandKind.OutputDevice when FindDevice(command.Device) is { } device:
+                vm.SelectedOutputDevice = device;
                 break;
         }
     }
@@ -65,4 +75,10 @@ internal sealed class RemoteCommandRunner(MainWindowViewModel vm)
 
     private Song? FindSong(string? songId) =>
         RemoteSongId.ToPath(songId) is { } path ? vm.FindSong(path) : null;
+
+    private OutputDeviceRow? FindDevice(string? deviceId) =>
+        deviceId is null
+            ? null
+            : vm.OutputDevices.FirstOrDefault(device =>
+                string.Equals(device.Id ?? "", deviceId, StringComparison.OrdinalIgnoreCase));
 }

@@ -10,8 +10,9 @@ namespace Stramp.App.Services;
 /// <see cref="RemoteServerException"/> when it cannot) and <see cref="Stop"/> closes it and drops every
 /// phone. While a phone is connected, a timer on the UI thread compares the now-playing state with what
 /// was last sent twice a second and pushes it when anything a phone shows has changed: the track,
-/// play/pause, volume, shuffle, loop, or a position that moved other than by playing (a seek). The
-/// up-next list is pushed after the queue's rows change. <see cref="ClientsChanged"/> fires on the UI thread,
+/// play/pause, volume, shuffle, loop, output device, or a position that moved other than by playing (a
+/// seek). The up-next list is pushed after the queue's rows change, and the lyrics after their lines or
+/// status change. <see cref="ClientsChanged"/> fires on the UI thread,
 /// and so does <see cref="Failed"/>, which carries anything the server could not answer or push.
 /// </remarks>
 public sealed class RemoteControlHost : IDisposable
@@ -25,6 +26,7 @@ public sealed class RemoteControlHost : IDisposable
     private RemoteState? _sent;
     private DateTime _sentAtUtc;
     private bool _upNextChanged;
+    private bool _lyricsChanged;
 
     public RemoteControlHost(MainWindowViewModel vm)
     {
@@ -32,6 +34,13 @@ public sealed class RemoteControlHost : IDisposable
         _timer = new DispatcherTimer { Interval = PublishInterval };
         _timer.Tick += (_, _) => Publish();
         vm.QueueRows.CollectionChanged += (_, _) => _upNextChanged = true;
+        vm.LyricLines.CollectionChanged += (_, _) => _lyricsChanged = true;
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(MainWindowViewModel.IsLyricsSynced) or nameof(MainWindowViewModel.IsLyricsLoading)
+                or nameof(MainWindowViewModel.LyricsStatusText) or nameof(MainWindowViewModel.LyricsSourceText))
+                _lyricsChanged = true;
+        };
     }
 
     public event Action? ClientsChanged;
@@ -77,6 +86,7 @@ public sealed class RemoteControlHost : IDisposable
             _sent = _player.CaptureState();
             _sentAtUtc = DateTime.UtcNow;
             _upNextChanged = false;
+            _lyricsChanged = false;
             _timer.Start();
         }
 
@@ -103,6 +113,12 @@ public sealed class RemoteControlHost : IDisposable
         {
             _upNextChanged = false;
             server.PublishUpNext(_player.CaptureUpNext());
+        }
+
+        if (_lyricsChanged)
+        {
+            _lyricsChanged = false;
+            server.PublishLyrics(_player.CaptureLyrics());
         }
     }
 

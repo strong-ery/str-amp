@@ -69,6 +69,9 @@ public sealed class RemoteServer : IDisposable
     public void PublishUpNext(IReadOnlyList<RemoteQueueEntry> items) =>
         _ = ReportFailuresAsync(_hub.BroadcastAsync(RemoteJson.UpNextMessage(items)));
 
+    public void PublishLyrics(RemoteLyrics lyrics) =>
+        _ = ReportFailuresAsync(_hub.BroadcastAsync(RemoteJson.LyricsMessage(lyrics)));
+
     public void DisconnectAll() => _hub.CloseAll();
 
     private async Task AcceptAsync()

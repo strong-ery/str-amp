@@ -10,10 +10,11 @@ namespace Stramp.App.Services;
 /// <remarks>
 /// The server calls in from its connection threads. Every read of view-model state is marshalled onto the
 /// UI thread, and so is every command, which <see cref="RemoteCommandRunner"/> carries out; sorting and
-/// searching a source and reading artwork run off it.
-/// <see cref="CaptureState"/> and <see cref="CaptureUpNext"/> must themselves be called on the UI thread.
+/// searching a source and reading artwork run off it. <see cref="CaptureState"/>,
+/// <see cref="CaptureUpNext"/> and <see cref="CaptureLyrics"/> must themselves be called on the UI thread.
 /// A song id that does not name a track of the library or of the queue is ignored, so a phone can never
-/// make Stramp open some other file.
+/// make Stramp open some other file. Listing the devices re-enumerates them, as opening the desktop's
+/// device picker does.
 /// </remarks>
 public sealed class RemotePlayerAdapter(MainWindowViewModel vm) : IRemotePlayer
 {
@@ -34,14 +35,25 @@ public sealed class RemotePlayerAdapter(MainWindowViewModel vm) : IRemotePlayer
             LoopMode.Track => RemoteLoopMode.Track,
             _ => RemoteLoopMode.Off,
         },
-        vm.PlayingSourceName);
+        vm.PlayingSourceName,
+        vm.SelectedOutputDevice?.Name ?? "");
 
     public IReadOnlyList<RemoteQueueEntry> CaptureUpNext() =>
         vm.QueueRows.Select(row => new RemoteQueueEntry(ToRemote(row.Song), row.IsQueued)).ToList();
 
+    public RemoteLyrics CaptureLyrics() => new(
+        vm.CurrentSong is { } song ? RemoteSongId.FromPath(song.Path) : null,
+        vm.IsLyricsSynced,
+        vm.IsLyricsLoading,
+        vm.LyricsStatusText,
+        vm.LyricsSourceText,
+        vm.LyricLines.Select(line => new RemoteLyricLine(line.TimeSeconds, line.DisplayText)).ToList());
+
     public Task<RemoteState> GetStateAsync() => OnUiThread(CaptureState);
 
     public Task<IReadOnlyList<RemoteQueueEntry>> GetUpNextAsync() => OnUiThread(CaptureUpNext);
+
+    public Task<RemoteLyrics> GetLyricsAsync() => OnUiThread(CaptureLyrics);
 
     public Task<IReadOnlyList<RemoteSource>> GetSourcesAsync() => OnUiThread<IReadOnlyList<RemoteSource>>(() =>
         vm.LibrarySources.Select(source => new RemoteSource(source.Name, source.Kind switch
@@ -70,6 +82,23 @@ public sealed class RemotePlayerAdapter(MainWindowViewModel vm) : IRemotePlayer
 
         return await _artwork.GetAsync(path, size);
     }
+
+    public Task<IReadOnlyList<RemotePlaylist>> GetPlaylistsAsync(string songId)
+    {
+        var path = RemoteSongId.ToPath(songId);
+        return OnUiThread<IReadOnlyList<RemotePlaylist>>(() => vm.GetAllPlaylists()
+            .Select(playlist => new RemotePlaylist(playlist.Name, playlist.Songs.Count, path is not null
+                && playlist.Songs.Any(song => string.Equals(song.Path, path, StringComparison.OrdinalIgnoreCase))))
+            .ToList());
+    }
+
+    public Task<IReadOnlyList<RemoteDevice>> GetDevicesAsync() => OnUiThread<IReadOnlyList<RemoteDevice>>(() =>
+    {
+        vm.RefreshOutputDevicesCommand.Execute(null);
+        return vm.OutputDevices
+            .Select(device => new RemoteDevice(device.Id ?? "", device.Name, device == vm.SelectedOutputDevice))
+            .ToList();
+    });
 
     public void Execute(RemoteCommand command) => Dispatcher.UIThread.Post(() => _commands.Run(command));
 

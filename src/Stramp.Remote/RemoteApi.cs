@@ -2,12 +2,13 @@ using Stramp.Core.Http;
 
 namespace Stramp.Remote;
 
-/// <summary>Answers the remote's plain HTTP endpoints: sources, pages of songs, and cover art.</summary>
+/// <summary>Answers the remote's plain HTTP endpoints: sources, songs, cover art, playlists and devices.</summary>
 /// <remarks>
 /// Requests reach it already authenticated. <c>/api/sources</c> lists what can be browsed;
 /// <c>/api/songs?source=&amp;q=&amp;offset=&amp;limit=</c> pages through one source, searched when <c>q</c> is
 /// set, at most 200 songs at a time; <c>/api/art?song=&amp;size=thumb</c> returns a track's cover, which a
-/// phone may cache for a day. Anything else is a 404.
+/// phone may cache for a day; <c>/api/playlists?song=</c> lists the playlists and whether each has that
+/// song; <c>/api/devices</c> lists the output devices. Anything else is a 404.
 /// </remarks>
 internal sealed class RemoteApi(IRemotePlayer player)
 {
@@ -31,6 +32,12 @@ internal sealed class RemoteApi(IRemotePlayer player)
                 break;
             case "/api/art":
                 await ServeArtAsync(stream, head, ct);
+                break;
+            case "/api/playlists":
+                await SendJsonAsync(stream, await player.GetPlaylistsAsync(head.Query["song"] ?? ""), ct);
+                break;
+            case "/api/devices":
+                await SendJsonAsync(stream, await player.GetDevicesAsync(), ct);
                 break;
             default:
                 await HttpResponses.SendTextAsync(stream, 404, "Not found", ct);
