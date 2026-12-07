@@ -58,6 +58,7 @@
       <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
     </PackageReference>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="QRCoder" Version="1.9.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -65,5 +66,6 @@
     <ProjectReference Include="..\Stramp.Audio\Stramp.Audio.csproj" />
     <ProjectReference Include="..\Stramp.Integrations.Windows\Stramp.Integrations.Windows.csproj" Condition="'$(StrampWindows)' == 'true'" />
     <ProjectReference Include="..\Stramp.Integrations.Linux\Stramp.Integrations.Linux.csproj" Condition="'$(StrampWindows)' != 'true'" />
+    <ProjectReference Include="..\Stramp.Remote\Stramp.Remote.csproj" />
   </ItemGroup>
 </Project>

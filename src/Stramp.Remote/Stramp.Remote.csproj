@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <StrampMobileWebDir Condition="'$(StrampMobileWebDir)' == ''">$(MSBuildThisFileDirectory)..\..\mobile\web\</StrampMobileWebDir>
+    <StrampMobileWebDir>$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetFullPath('$(StrampMobileWebDir)'))))</StrampMobileWebDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Stramp.Core\Stramp.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(StrampMobileWebDir)index.html')">
+    <EmbeddedResource Include="$(StrampMobileWebDir)**\*"
+                      LogicalName="web/%(RecursiveDir)%(Filename)%(Extension)"
+                      WithCulture="false" />
+  </ItemGroup>
+
+  <Target Name="WarnMissingMobileWeb" BeforeTargets="CoreCompile"
+          Condition="!Exists('$(StrampMobileWebDir)index.html')">
+    <Warning Text="The phone remote's web app was not found at $(StrampMobileWebDir). Run 'git submodule update --init' in str-amp, or pass -p:StrampMobileWebDir=. Phones will see a 'not bundled' page." />
+  </Target>
+
+</Project>

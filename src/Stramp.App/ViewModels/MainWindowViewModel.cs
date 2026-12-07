@@ -389,6 +389,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         Theme.InitializeEqualizer(player.DefaultEqualizerBands, ApplyEqualizer, ApplyEffects);
         SpotifyImport = new SpotifyImportViewModel(settings, new SpotifyImportCallbacks(
             () => _library, SaveNewPlaylist, message => StatusText = message, OpenSettings));
+        Remote = new PhoneRemoteViewModel(settings, new RemoteControlHost(this), message => StatusText = message);
         ApplyEqualizer();
         ApplyEffects();
         ApplyMonoOutputSetting();
@@ -456,6 +457,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         _loudnessNormalizer.Dispose();
         _discordPresence.Dispose();
         _updateChecker.Dispose();
+        Remote.Dispose();
         _player.Dispose();
     }
 }
